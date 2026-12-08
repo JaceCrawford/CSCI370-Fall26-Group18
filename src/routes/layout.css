@@ -1,0 +1,6 @@
+/* CSS plugin imports */
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms';
+@plugin '@tailwindcss/typography';
+@source '../node_modules/flowbite-svelte';
+@source '../node_modules/flowbite';
