@@ -157,7 +157,36 @@ WHERE i.results = 'Fail'
 GROUP BY b.account_number, b.legal_name
 HAVING count(DISTINCT i.license_number) >= 2
 ORDER BY restaurants_failed DESC`
-		}
+		},
+		{
+	id: 'corp-latest-results',
+	label: "Corporation report: each location's latest result",
+	input: { label: 'Legal name', placeholder: 'e.g. STARBUCKS' },
+	sql: `SELECT DISTINCT ON (l.license_number)
+       b.legal_name, b.doing_business_as, b.address, l.license_number,
+       i.inspection_date AS latest_inspection, i.results AS latest_result
+FROM business AS b
+JOIN licenses AS l ON l.business_id = b.business_id
+JOIN inspections AS i ON i.license_number = l.license_number
+WHERE b.legal_name ILIKE '%' || $1 || '%'
+ORDER BY l.license_number, i.inspection_date DESC`,
+	chart: {
+		type: 'pie',
+		title: 'Latest result at each location',
+		sql: `WITH latest AS (
+  SELECT DISTINCT ON (l.license_number) i.results
+  FROM business AS b
+  JOIN licenses AS l ON l.business_id = b.business_id
+  JOIN inspections AS i ON i.license_number = l.license_number
+  WHERE b.legal_name ILIKE '%' || $1 || '%'
+  ORDER BY l.license_number, i.inspection_date DESC
+)
+SELECT results AS label, count(*)::int AS value
+FROM latest
+GROUP BY results
+ORDER BY value DESC`
+	}
+},
 	],
 
 	licenses: [
