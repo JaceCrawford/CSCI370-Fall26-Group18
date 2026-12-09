@@ -3,7 +3,7 @@
 import { error } from '@sveltejs/kit';
 import { query } from './db.js';
 
-const LIMIT = 50000;
+const LIMIT = 20000;
 
 // Turns a query's SQL into clean text, or explains exactly which entry is wrong
 function clean(sql, where) {
