@@ -49,11 +49,13 @@ ORDER BY fail_pct DESC`
 	id: 'business-history',
 	label: 'Inspection history of a business',
 	input: { label: 'Business name', placeholder: 'e.g. STARBUCKS' },
-	sql: `SELECT dba_name, license_number, facility_type,
-       inspection_date, inspection_type, results, violations
-FROM inspections
-WHERE dba_name ILIKE '%' || $1 || '%'
-ORDER BY dba_name, inspection_date DESC`,
+	sql: `SELECT i.dba_name, b.address, b.zip_code, i.license_number, i.facility_type,
+       i.inspection_date, i.inspection_type, i.results, i.violations
+FROM inspections AS i
+LEFT JOIN licenses AS l ON l.license_number = i.license_number
+LEFT JOIN business AS b ON b.business_id = l.business_id
+WHERE i.dba_name ILIKE '%' || $1 || '%'
+ORDER BY i.dba_name, inspection_date DESC`,
 	chart: {
 		type: 'pie',
 		title: 'Passes vs Fails',
@@ -73,11 +75,13 @@ ORDER BY dba_name, inspection_date DESC`,
 	id: 'license-history',
 	label: 'Inspection history of a license number',
 	input: { label: 'License number', placeholder: 'e.g. 1574001' },
-	sql: `SELECT dba_name, license_number, facility_type,
-       inspection_date, inspection_type, results, violations
-FROM inspections
-WHERE license_number = $1
-ORDER BY inspection_date DESC`,
+	sql: `SELECT i.dba_name, b.address, b.zip_code, i.license_number, i.facility_type,
+       i.inspection_date, i.inspection_type, i.results, i.violations
+FROM inspections AS i
+LEFT JOIN licenses AS l ON l.license_number = i.license_number
+LEFT JOIN business AS b ON b.business_id = l.business_id
+WHERE i.license_number = $1
+ORDER BY i.inspection_date DESC`,
 	chart: {
 		type: 'bar',
 		title: 'Failed inspections per year',

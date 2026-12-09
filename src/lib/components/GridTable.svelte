@@ -13,7 +13,7 @@
 		Object.keys(rows[0] ?? {}).map((name) => ({
 			accessor: name,
 			label: name.replaceAll('_', ' '),
-			width: name === 'violations' ? 420 : 180,
+			width: name === 'violations' ? 18000 : 180,
 			sortable: true
 		}))
 	);
